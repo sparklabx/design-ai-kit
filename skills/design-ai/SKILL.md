@@ -16,6 +16,8 @@ Follow the steps in order. Each step names the one reference to read.
 ## Step 0 — Tools
 
 ```bash
+git pull --ff-only -q 2>/dev/null && echo "KIT=up to date" || echo "KIT=not updated (not a git clone, offline or local edits)"
+T=~/.config/design-ai/team.md; [ -f "$T" ] && { echo "TEAM=$T"; cat "$T"; } || echo "TEAM=none"
 VC=$(command -v vectorcraft-cli || ls ~/.local/bin/vectorcraft-cli 2>/dev/null); echo "VC=${VC:-MISSING vectorcraft-cli}"
 V=~/.cache/design-ai/venv   # the kit's own Python env; never pip-installs into a system Python
 PY=$(for p in "$V/bin/python3" $(which -a python3 2>/dev/null) /usr/bin/python3; do "$p" -E -c "import PIL, numpy, fontTools" 2>/dev/null && { echo "$p"; break; }; done)
@@ -28,6 +30,11 @@ AGY=$(command -v agy || ls ~/.local/bin/agy 2>/dev/null); echo "AGY=${AGY:-none}
 Agent shells often have a different PATH than the user's terminal, so use the printed full paths for
 `vectorcraft-cli` and `python3` in every later command.
 
+**Team rules** — `~/.config/design-ai/team.md` holds how this user's team works (formats, brand files, approvals,
+folders, reply language, AI budget, steps to skip). Where it conflicts with this file, **it wins**. It lives outside
+the kit so `git pull` never touches it: when the user wants the kit to work differently, edit that file, never the
+kit's own files. If the pull above changed this file, re-read it.
+
 **Engine** — the first one present: **Illustrator › VectorCraft › Photoshop** (Adobe engines: `references/adobe.md`,
 untested in the apps — say so to the user on first use).
 
@@ -37,7 +44,7 @@ untested in the apps — say so to the user on first use).
 |---|---|
 | Pillow/numpy/fontTools | The block above installs them into `$V` (needs `python3` ≥ 3.9 and network). |
 | Any other Python library a script needs | `"$V/bin/pip" install <name>` and use `$V/bin/python3` from then on. |
-| `rsvg-convert` (Adobe engine self-check) | `brew install librsvg` if Homebrew exists; else self-check with `adobe.py export`. |
+| `rsvg-convert` (Adobe engine preview) | `brew install librsvg` if Homebrew exists; else macOS `qlmanage` (see `references/adobe.md`). Never preview with `adobe.py export`/`open` — they open the app. |
 | VectorCraft GUI MCP | Add it to this agent (see `references/vectorcraft.md` "Live preview"). |
 | Every engine | Can't be installed by you — Illustrator/Photoshop need the user's Adobe licence (Creative Cloud), VectorCraft its own installer. Tell the user, stop. |
 
@@ -94,7 +101,8 @@ Pick the template that matches the brand's poster system — flat layout with a 
 (make them with AI or a small project script), never as new template code. Copy it into `01_Material/Scripts/`, fill the config (positions from `image_tools.py bbox`), run headless. One working
 `.vectorcraft` file, overwritten on every run. If the app is open, refresh the user's single tab after each run
 (close stale tab → open file; see "Live preview"). Illustrator/Photoshop engine: the same steps JSON goes through
-`scripts/steps_to_svg.py`; the working file is one `.svg` (see `references/adobe.md`).
+`scripts/steps_to_svg.py`; the working file is one `.svg` (see `references/adobe.md`). With Adobe, **don't touch the
+app until the design is approved**: every revision is shown as a PNG render, and the app opens once, at export.
 
 **No template fits** (new format, new layout type: event recap with a stats row, schedule, story 1080×1920…)?
 Start from the closest template, copy it into the project as `01_Material/Scripts/<project>_build.py` and extend

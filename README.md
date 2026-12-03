@@ -66,12 +66,18 @@ A font sheet as the client sees it: eight scripts with full Vietnamese, numbered
 ## Install
 
 ```bash
-git clone https://github.com/sparklabx/design-ai-kit
-mkdir -p ~/.claude/skills && cp -r design-ai-kit/skills/design-ai ~/.claude/skills/          # Claude Code
-mkdir -p ~/.gemini/config/skills && cp -r design-ai-kit/skills/design-ai ~/.gemini/config/skills/   # Antigravity
+git clone https://github.com/sparklabx/design-ai-kit ~/.local/share/design-ai-kit
+K=~/.local/share/design-ai-kit/skills/design-ai
+mkdir -p ~/.claude/skills && ln -sfn "$K" ~/.claude/skills/design-ai                  # Claude Code
+mkdir -p ~/.gemini/config/skills && ln -sfn "$K" ~/.gemini/config/skills/design-ai   # Antigravity
 ```
 
-Other agents: point them at `skills/design-ai/SKILL.md`.
+Other agents: point them at `skills/design-ai/SKILL.md`. The links (not copies) let the skill `git pull` itself at the
+start of each job.
+
+**Make it yours:** put your team's rules (formats, brand files, approvals, folders, reply language, AI budget, steps to
+skip) in `~/.config/design-ai/team.md`. The skill reads it first and it wins over the kit's defaults; it sits outside
+the clone, so updates never overwrite it.
 
 **Requirements:** Python 3.9+ (the skill installs Pillow/numpy into `~/.cache/design-ai/venv` if missing), plus one engine — Illustrator › VectorCraft (`vectorcraft-cli`)
 › Photoshop, picked in that order. The Adobe path (`scripts/steps_to_svg.py` + `scripts/adobe.py`, macOS) is

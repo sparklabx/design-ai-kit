@@ -73,12 +73,17 @@ một lượt:
 ## Cài đặt
 
 ```bash
-git clone https://github.com/sparklabx/design-ai-kit
-mkdir -p ~/.claude/skills && cp -r design-ai-kit/skills/design-ai ~/.claude/skills/          # Claude Code
-mkdir -p ~/.gemini/config/skills && cp -r design-ai-kit/skills/design-ai ~/.gemini/config/skills/   # Antigravity
+git clone https://github.com/sparklabx/design-ai-kit ~/.local/share/design-ai-kit
+K=~/.local/share/design-ai-kit/skills/design-ai
+mkdir -p ~/.claude/skills && ln -sfn "$K" ~/.claude/skills/design-ai                  # Claude Code
+mkdir -p ~/.gemini/config/skills && ln -sfn "$K" ~/.gemini/config/skills/design-ai   # Antigravity
 ```
 
-Agent khác: trỏ tới `skills/design-ai/SKILL.md`.
+Agent khác: trỏ tới `skills/design-ai/SKILL.md`. Dùng link (không copy) để skill tự `git pull` bản mới mỗi lần bắt đầu việc.
+
+**Tùy chỉnh cho team:** ghi luật riêng (kích thước, file brand, ai duyệt, thư mục, ngôn ngữ trả lời, ngân sách AI, bước
+muốn bỏ) vào `~/.config/design-ai/team.md`. Skill đọc file này trước và ưu tiên nó hơn mặc định của kit; file nằm ngoài
+repo nên cập nhật không bao giờ ghi đè.
 
 **Yêu cầu:** Python 3.9 trở lên (nếu thiếu Pillow/numpy, skill tự cài vào `~/.cache/design-ai/venv`), cùng một
 engine, chọn theo thứ tự Illustrator › VectorCraft (`vectorcraft-cli`) › Photoshop. Nhánh Adobe
