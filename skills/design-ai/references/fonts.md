@@ -85,6 +85,8 @@ curl -sL -o /tmp/F-VF.ttf "https://raw.githubusercontent.com/google/fonts/main/o
 cp 01_Material/Fonts/F-ExtraBold.ttf ~/Library/Fonts/   # then text.create {font: "F", style: "ExtraBold"}
 ```
 
+Windows: ask the user to right-click the `.ttf` → **Install**, then restart the browser/Illustrator.
+
 `<family>` is the lowercase name without spaces (`bevietnampro`). Static families ship `F-Bold.ttf` directly.
 Run the instancer from outside the download folder.
 

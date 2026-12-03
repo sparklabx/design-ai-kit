@@ -22,6 +22,25 @@ the design (`export` below leaves the saved `.ai` open) or asks to see it there 
 `adobe.py open` closes the tab showing that SVG only if it is unmodified; if it prints "unsaved edits", the user
 edited it in the app — **stop and ask** (same rule as the VectorCraft live preview).
 
+## Windows
+
+`adobe.py` is macOS-only (osascript); on Windows nothing drives the app. Run commands in Git Bash. Build the SVG as
+above, then preview it with the browser every Windows machine has (W×H = the artboard size in px):
+
+```bash
+E=$(command -v msedge || ls "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" \
+    "/c/Program Files/Google/Chrome/Application/chrome.exe" 2>/dev/null | head -1)
+"$E" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=W,H \
+  --screenshot="$(cygpath -w <tmp>/preview.png)" "file:///$(cygpath -m 02_PSD/<name>.svg)"
+```
+
+Check the PNG is 2W×2H (`image_tools.py`/Pillow); if the browser added a margin, crop it. Fonts must be installed
+for the user (right-click the `.ttf` → Install) or both the browser and Illustrator fall back to another font.
+
+**On approval:** write `03_Export/<name>.png` (scale factor 1), `@2x.png` (2) and `.jpg` (Pillow, quality 90) from the
+same browser render, then tell the user to open `02_PSD/<name>.svg` in Illustrator and **Save As** `<name>.ai` into
+`02_PSD/`. Ask them to check fonts, shadows and clipping there once — this path is untested in the app.
+
 ## Deliver (approval only)
 
 `"$PY" -E scripts/adobe.py export illustrator|photoshop 02_PSD/<name>.svg 03_Export/<name>` →

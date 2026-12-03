@@ -63,6 +63,8 @@ def run(app, js):
 
 
 cmd = sys.argv[1] if len(sys.argv) > 1 else "help"
+if sys.platform != "darwin" and cmd != "help":
+    sys.exit("adobe.py: macOS only; on Windows preview in the browser and open the SVG yourself (references/adobe.md)")
 if cmd == "detect":
     for a in APPS:
         print(a, installed(a) or "not installed")

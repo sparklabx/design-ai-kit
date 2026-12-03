@@ -72,10 +72,18 @@ mkdir -p ~/.claude/skills && ln -sfn "$K" ~/.claude/skills/design-ai            
 mkdir -p ~/.gemini/config/skills && ln -sfn "$K" ~/.gemini/config/skills/design-ai   # Antigravity
 ```
 
+Windows (PowerShell; a junction needs no admin rights):
+
+```powershell
+git clone https://github.com/sparklabx/design-ai-kit "$HOME\.local\share\design-ai-kit"
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+New-Item -ItemType Junction -Path "$HOME\.claude\skills\design-ai" -Target "$HOME\.local\share\design-ai-kit\skills\design-ai"
+```
+
 Other agents: point them at `skills/design-ai/SKILL.md`. The links (not copies) let the skill `git pull` itself at the
 start of each job.
 
-**Make it yours:** put your team's rules (formats, brand files, approvals, folders, reply language, AI budget, steps to
+**Make it yours:** put your own rules, or your team's (formats, brand files, approvals, folders, reply language, AI budget, steps to
 skip) in `~/.config/design-ai/team.md`. The skill reads it first and it wins over the kit's defaults; it sits outside
 the clone, so updates never overwrite it.
 
@@ -83,6 +91,10 @@ the clone, so updates never overwrite it.
 › Photoshop, picked in that order. The Adobe path (`scripts/steps_to_svg.py` + `scripts/adobe.py`, macOS) is
 untested in the apps; see `references/adobe.md`. Optional: an image-generation MCP, or the Antigravity CLI `agy`
 (`scripts/agy_image.py` uses its built-in image tool on your Google plan).
+
+**Windows:** Git for Windows (the skill runs in Git Bash) and Python 3.9+. There is no app automation: the skill builds
+an SVG, previews it with Edge/Chrome headless, and you open the approved SVG in Illustrator and save it as `.ai`.
+Untested on a Windows machine so far.
 
 ## Try it
 

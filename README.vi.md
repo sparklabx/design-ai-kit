@@ -79,9 +79,21 @@ mkdir -p ~/.claude/skills && ln -sfn "$K" ~/.claude/skills/design-ai            
 mkdir -p ~/.gemini/config/skills && ln -sfn "$K" ~/.gemini/config/skills/design-ai   # Antigravity
 ```
 
+Windows (PowerShell; junction không cần quyền admin):
+
+```powershell
+git clone https://github.com/sparklabx/design-ai-kit "$HOME\.local\share\design-ai-kit"
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+New-Item -ItemType Junction -Path "$HOME\.claude\skills\design-ai" -Target "$HOME\.local\share\design-ai-kit\skills\design-ai"
+```
+
+Trên Windows cần Git for Windows (skill chạy trong Git Bash) và Python 3.9+. Không có tự động hoá app: skill dựng file
+SVG, xem trước bằng Edge/Chrome chạy ẩn; bản đã duyệt thì bạn tự mở SVG trong Illustrator và lưu thành `.ai`. Chưa
+được chạy thử trên máy Windows.
+
 Agent khác: trỏ tới `skills/design-ai/SKILL.md`. Dùng link (không copy) để skill tự `git pull` bản mới mỗi lần bắt đầu việc.
 
-**Tùy chỉnh cho team:** ghi luật riêng (kích thước, file brand, ai duyệt, thư mục, ngôn ngữ trả lời, ngân sách AI, bước
+**Tùy chỉnh cho riêng bạn (hoặc team):** ghi luật riêng (kích thước, file brand, ai duyệt, thư mục, ngôn ngữ trả lời, ngân sách AI, bước
 muốn bỏ) vào `~/.config/design-ai/team.md`. Skill đọc file này trước và ưu tiên nó hơn mặc định của kit; file nằm ngoài
 repo nên cập nhật không bao giờ ghi đè.
 

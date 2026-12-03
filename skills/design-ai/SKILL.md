@@ -15,36 +15,42 @@ Follow the steps in order. Each step names the one reference to read.
 
 ## Step 0 — Tools
 
+Run it from this skill's folder (on Windows: in Git Bash).
+
 ```bash
-git pull --ff-only -q 2>/dev/null && echo "KIT=up to date" || echo "KIT=not updated (not a git clone, offline or local edits)"
 T=~/.config/design-ai/team.md; [ -f "$T" ] && { echo "TEAM=$T"; cat "$T"; } || echo "TEAM=none"
 VC=$(command -v vectorcraft-cli || ls ~/.local/bin/vectorcraft-cli 2>/dev/null); echo "VC=${VC:-MISSING vectorcraft-cli}"
 V=~/.cache/design-ai/venv   # the kit's own Python env; never pip-installs into a system Python
-PY=$(for p in "$V/bin/python3" $(which -a python3 2>/dev/null) /usr/bin/python3; do "$p" -E -c "import PIL, numpy, fontTools" 2>/dev/null && { echo "$p"; break; }; done)
-[ -z "$PY" ] && python3 -m venv "$V" && "$V/bin/pip" install -q --disable-pip-version-check pillow numpy fonttools && PY="$V/bin/python3"
+VP="$V/bin/python3"; [ "$OS" = Windows_NT ] && VP="$V/Scripts/python.exe"
+PY=$(for p in "$VP" $(which -a python3 python 2>/dev/null) /usr/bin/python3; do "$p" -E -c "import PIL, numpy, fontTools" 2>/dev/null && { echo "$p"; break; }; done)
+[ -z "$PY" ] && "$(command -v python3 || command -v python)" -m venv "$V" && "$VP" -m pip install -q --disable-pip-version-check pillow numpy fonttools && PY="$VP"
 echo "PY=${PY:-MISSING Pillow/numpy/fontTools}"
-"$PY" -E scripts/adobe.py detect   # Illustrator / Photoshop (macOS)
+# realpath: the skill folder is usually a link into the clone (symlink, or a junction on Windows)
+git -C "$("$PY" -c 'import os; print(os.path.realpath("."))' 2>/dev/null || pwd -P)" pull --ff-only -q 2>/dev/null \
+  && echo "KIT=up to date" || echo "KIT=not updated (not a git clone, offline or local edits)"
+[ "$OS" = Windows_NT ] && echo "ENGINE=windows (SVG + browser preview; see references/adobe.md)" || "$PY" -E scripts/adobe.py detect
 AGY=$(command -v agy || ls ~/.local/bin/agy 2>/dev/null); echo "AGY=${AGY:-none}"   # Antigravity CLI: free image gen
 ```
 
 Agent shells often have a different PATH than the user's terminal, so use the printed full paths for
 `vectorcraft-cli` and `python3` in every later command.
 
-**Team rules** — `~/.config/design-ai/team.md` holds how this user's team works (formats, brand files, approvals,
+**Personal rules** — `~/.config/design-ai/team.md` holds how this user (or their team) works (formats, brand files, approvals,
 folders, reply language, AI budget, steps to skip). Where it conflicts with this file, **it wins**. It lives outside
 the kit so `git pull` never touches it: when the user wants the kit to work differently, edit that file, never the
 kit's own files. If the pull above changed this file, re-read it.
 
 **Engine** — the first one present: **Illustrator › VectorCraft › Photoshop** (Adobe engines: `references/adobe.md`,
-untested in the apps — say so to the user on first use).
+untested in the apps — say so to the user on first use). **Windows:** there is no app automation; build the SVG,
+preview it in the browser, and the user opens the approved SVG in Illustrator (`references/adobe.md` "Windows").
 
 **Missing → install it yourself**, saying in one line what you install and where:
 
 | Missing | Do |
 |---|---|
 | Pillow/numpy/fontTools | The block above installs them into `$V` (needs `python3` ≥ 3.9 and network). |
-| Any other Python library a script needs | `"$V/bin/pip" install <name>` and use `$V/bin/python3` from then on. |
-| `rsvg-convert` (Adobe engine preview) | `brew install librsvg` if Homebrew exists; else macOS `qlmanage` (see `references/adobe.md`). Never preview with `adobe.py export`/`open` — they open the app. |
+| Any other Python library a script needs | `"$VP" -m pip install <name>` and use `$VP` from then on. |
+| `rsvg-convert` (Adobe engine preview) | macOS: `brew install librsvg` if Homebrew exists, else `qlmanage`; Windows: Edge/Chrome headless (see `references/adobe.md`). Never preview with `adobe.py export`/`open` — they open the app. |
 | VectorCraft GUI MCP | Add it to this agent (see `references/vectorcraft.md` "Live preview"). |
 | Every engine | Can't be installed by you — Illustrator/Photoshop need the user's Adobe licence (Creative Cloud), VectorCraft its own installer. Tell the user, stop. |
 
